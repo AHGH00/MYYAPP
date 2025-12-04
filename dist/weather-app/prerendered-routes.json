@@ -1,0 +1,9 @@
+{
+  "routes": [
+    "/dashboard",
+    "/forecast",
+    "/login",
+    "/products",
+    "/signup"
+  ]
+}

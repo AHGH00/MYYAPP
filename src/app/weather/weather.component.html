@@ -1,0 +1,126 @@
+<div class="weather-dashboard">
+  <div class="search-section">
+    <div class="search-container">
+      <input
+        type="text"
+        [(ngModel)]="city"
+        (keyup.enter)="onSearchSubmit()"
+        class="search-input"
+        placeholder="Enter city name..."
+      />
+      <button (click)="onSearchSubmit()" class="btn-search">
+        @if (loading()) {
+          <span>Searching...</span>
+        } @else {
+          <span>🔍 Search</span>
+        }
+      </button>
+      <button (click)="toggleUnits()" class="btn-units">
+        {{ units() === 'metric' ? '°C' : '°F' }}
+      </button>
+    </div>
+    
+    <div class="cities-history">
+      <span class="label">Popular Cities:</span>
+      @for (cityName of citiesHistory(); track cityName) {
+        <button
+          (click)="setCity(cityName)"
+          class="city-btn"
+          [class.active]="city() === cityName"
+        >
+          {{ cityName }}
+        </button>
+      }
+    </div>
+  </div>
+  
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Loading weather data...</p>
+    </div>
+  }
+  
+  @if (error() && !loading()) {
+    <div class="alert alert-danger">
+      <strong>⚠️ Error:</strong> {{ error() }}
+    </div>
+  }
+  
+  @if (weather() && !loading()) {
+    <div class="weather-cards">
+      <div class="weather-card main-card">
+        <div class="card-header">
+          <div class="city-info">
+            <h2>{{ weather()?.name }}</h2>
+            <p class="country">{{ weather()?.sys?.country }}</p>
+          </div>
+          <div class="weather-icon">
+            <span class="temperature">{{ weather()?.main?.temp | number:'1.0-0' }}{{ tempUnit() }}</span>
+          </div>
+        </div>
+        
+        <div class="card-content">
+          <div class="weather-condition">
+            <p class="condition-main">{{ weather()?.weather?.[0]?.main }}</p>
+            <p class="condition-desc">{{ weather()?.weather?.[0]?.description }}</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="weather-card">
+        <h4>💨 Wind</h4>
+        <div class="metric">
+          <span class="value">{{ weather()?.wind?.speed | number:'1.0-1' }}</span>
+          <span class="unit">{{ speedUnit() }}</span>
+        </div>
+      </div>
+      
+      <div class="weather-card">
+        <h4>💧 Humidity</h4>
+        <div class="metric">
+          <span class="value">{{ weather()?.main?.humidity | number:'1.0-0' }}</span>
+          <span class="unit">%</span>
+        </div>
+      </div>
+      
+      <div class="weather-card">
+        <h4>🌡️ Feels Like</h4>
+        <div class="metric">
+          <span class="value">{{ weather()?.main?.feels_like | number:'1.0-0' }}</span>
+          <span class="unit">{{ tempUnit() }}</span>
+        </div>
+      </div>
+      
+      <div class="weather-card">
+        <h4>📊 Pressure</h4>
+        <div class="metric">
+          <span class="value">{{ weather()?.main?.pressure | number:'1.0-0' }}</span>
+          <span class="unit">hPa</span>
+        </div>
+      </div>
+      
+      <div class="weather-card">
+        <h4>☁️ Cloudiness</h4>
+        <div class="metric">
+          <span class="value">{{ weather()?.clouds?.all | number:'1.0-0' }}</span>
+          <span class="unit">%</span>
+        </div>
+      </div>
+    </div>
+    
+    @if (weather()?.sys?.sunrise) {
+      <div class="sun-times">
+        <div class="sun-time">
+          <span class="label">🌅 Sunrise:</span>
+          <span class="time">{{ getCurrentTime(weather()?.sys?.sunrise || 0) }}</span>
+        </div>
+        <div class="sun-time">
+          <span class="label">🌇 Sunset:</span>
+          <span class="time">{{ getCurrentTime(weather()?.sys?.sunset || 0) }}</span>
+        </div>
+      </div>
+    }
+  }
+</div>
+
